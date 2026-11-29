@@ -1,0 +1,14 @@
+{
+  "tokens": {
+    "t1#1": {
+      "new": 184,
+      "cache_read": 100,
+      "model": "claude-opus-5-5"
+    },
+    "t1#2": {
+      "new": 6,
+      "cache_read": 200,
+      "model": "claude-sonnet-5-5"
+    }
+  }
+}

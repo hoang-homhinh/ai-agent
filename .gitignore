@@ -2,3 +2,8 @@ events.jsonl
 events.jsonl.old
 __pycache__/
 tools/
+inbox.jsonl
+.inbox_cursor.json
+.inbox_cursor.json.tmp
+team.json
+team.json.tmp

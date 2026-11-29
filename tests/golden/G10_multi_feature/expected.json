@@ -1,0 +1,36 @@
+{
+  "board": {
+    "features": {
+      "alpha10": {
+        "state": "running",
+        "need_role": 3,
+        "folder_at": "desk-3",
+        "waiting": false
+      },
+      "beta10": {
+        "state": "queued",
+        "need_role": 3,
+        "folder_at": "desk-3",
+        "waiting": true
+      },
+      "gamma10": {
+        "state": "ready",
+        "need_role": 1,
+        "folder_at": "lead"
+      }
+    },
+    "people": {
+      "3": {
+        "status": "running",
+        "doing": "alpha10",
+        "queue": [
+          "beta10"
+        ]
+      },
+      "2": {
+        "status": "done"
+      }
+    },
+    "warnings": []
+  }
+}

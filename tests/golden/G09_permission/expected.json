@@ -1,0 +1,10 @@
+{
+  "rooms": {
+    "3": {
+      "status": "waiting_perm"
+    }
+  },
+  "attention": [
+    "permission"
+  ]
+}

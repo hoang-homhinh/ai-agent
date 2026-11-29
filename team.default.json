@@ -1,0 +1,12 @@
+{
+  "rd-1-brse-ba": {"name": "Linh"},
+  "rd-2-architect": {"name": "Khánh"},
+  "rd-3-dev": {"name": "Minh"},
+  "rd-4-ai-ocr": {"name": "Hải"},
+  "rd-5-reviewer": {"name": "Phương"},
+  "rd-6-qc": {"name": "Thảo"},
+  "rd-7-writer": {"name": "An"},
+  "rd-8-devops": {"name": "Quân"},
+  "lead": {"name": "Claude"},
+  "pm": {"name": "PM"}
+}

@@ -1,0 +1,44 @@
+{
+  "now": 1796000060,
+  "feature": null,
+  "steps": [
+    {
+      "feature": "alpha",
+      "expect": {
+        "selected_feature": "alpha",
+        "room_keys": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "rooms": {
+          "3": {
+            "status": "running"
+          },
+          "4": {
+            "status": "skipped"
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "feature": "beta",
+      "expect": {
+        "selected_feature": "beta",
+        "room_keys": [
+          "1",
+          "2",
+          "6"
+        ],
+        "rooms": {
+          "6": {
+            "status": "running"
+          }
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

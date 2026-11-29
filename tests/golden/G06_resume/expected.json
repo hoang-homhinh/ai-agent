@@ -1,0 +1,27 @@
+{
+  "room_keys": [
+    "1"
+  ],
+  "rooms": {
+    "1": {
+      "status": "done",
+      "runs": [
+        {
+          "round": 1,
+          "status": "done",
+          "duration_s": 50,
+          "desc": "Bước 1: zeta6"
+        },
+        {
+          "round": 2,
+          "status": "done",
+          "duration_s": 59,
+          "desc": "Tiếp tục theo tin nhắn Team Lead"
+        }
+      ]
+    }
+  },
+  "log_kinds": {
+    "handback": 1
+  }
+}

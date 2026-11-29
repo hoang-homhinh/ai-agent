@@ -14,7 +14,9 @@ MAX_BYTES = 20 * 1024 * 1024  # quá 20MB thì xoay vòng
 
 KEEP = ("hook_event_name", "session_id", "cwd", "agent_id", "agent_type",
         "tool_name", "tool_use_id", "prompt", "last_assistant_message",
-        "stop_hook_active", "transcript_path", "agent_transcript_path")
+        "stop_hook_active", "transcript_path", "agent_transcript_path",
+        "message", "notification_type")
+CUT = {"prompt": 600, "message": 600, "last_assistant_message": 4000}  # CR-05: còn lại cắt 300
 INPUT_KEEP = ("subagent_type", "description", "file_path", "command", "pattern",
               "path", "url", "skill", "run_in_background", "prompt")
 
@@ -31,7 +33,7 @@ def main():
     ev = {"ts": time.time()}
     for k in KEEP:
         if k in data:
-            ev[k] = cut(data[k], 600 if k in ("prompt", "last_assistant_message") else 300)
+            ev[k] = cut(data[k], CUT.get(k, 300))
     ti = data.get("tool_input")
     if isinstance(ti, dict):
         ev["tool_input"] = {k: cut(ti[k], 200) for k in INPUT_KEEP if k in ti}

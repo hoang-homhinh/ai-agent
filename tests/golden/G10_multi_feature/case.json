@@ -1,0 +1,46 @@
+{
+  "now": 1796000100,
+  "feature": null,
+  "steps": [
+    {
+      "append_file": "step1.jsonl",
+      "now": 1796000120,
+      "expect": {
+        "board": {
+          "features": {
+            "beta10": {
+              "state": "running"
+            }
+          },
+          "warnings": [
+            {
+              "code": "role_double_booked",
+              "roles": [
+                3
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "append_file": "step2.jsonl",
+      "now": 1796000140,
+      "expect": {
+        "board": {
+          "warnings": [
+            {
+              "code": "role_double_booked",
+              "roles": [
+                3
+              ]
+            },
+            {
+              "code": "too_many_features"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

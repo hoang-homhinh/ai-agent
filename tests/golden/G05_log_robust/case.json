@@ -1,0 +1,50 @@
+{
+  "now": 1796000100,
+  "feature": "eps5",
+  "steps": [
+    {
+      "append": "}\n",
+      "now": 1796000100,
+      "expect": {
+        "events_total": 5,
+        "bad_lines": 1,
+        "room_keys": [
+          "1",
+          "2"
+        ],
+        "rooms": {
+          "2": {
+            "status": "running"
+          }
+        }
+      }
+    },
+    {
+      "rotate_file": "new_events.jsonl",
+      "now": 1796000100,
+      "expect": {
+        "events_total": 6,
+        "bad_lines": 1,
+        "room_keys": [
+          "1",
+          "2"
+        ],
+        "rooms": {
+          "1": {
+            "status": "done"
+          },
+          "2": {
+            "status": "done",
+            "runs": [
+              {
+                "round": 1,
+                "status": "done",
+                "duration_s": 20
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

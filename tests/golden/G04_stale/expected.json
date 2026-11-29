@@ -1,0 +1,30 @@
+{
+  "room_keys": [
+    "3"
+  ],
+  "rooms": {
+    "3": {
+      "status": "stale",
+      "runs": [
+        {
+          "round": 1,
+          "status": "stale",
+          "duration_s": 1901
+        }
+      ]
+    }
+  },
+  "current_tools": {
+    "3": "Bash"
+  },
+  "warnings": [
+    {
+      "code": "stale",
+      "roles": [
+        3
+      ]
+    }
+  ],
+  "folder_at": "room-3",
+  "lead_state": "idle"
+}

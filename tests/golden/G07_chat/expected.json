@@ -1,0 +1,34 @@
+{
+  "messages": [
+    {
+      "id": "m261201000100-0001",
+      "status": "replied",
+      "reply_text": "Trả lời 1"
+    },
+    {
+      "id": "m261201000200-0002",
+      "status": "received"
+    },
+    {
+      "id": "m261201000300-0003",
+      "status": "sent"
+    }
+  ],
+  "watcher_alive": true,
+  "active_gate": 2,
+  "gate_box": {
+    "files": [
+      "02_spec.md"
+    ],
+    "pending_approve_id": "m261201000200-0002"
+  },
+  "folder_at": "pm",
+  "attention": [
+    "gate"
+  ],
+  "gates": [
+    "done",
+    "todo",
+    "todo"
+  ]
+}

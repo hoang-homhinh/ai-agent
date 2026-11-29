@@ -1,0 +1,28 @@
+{
+  "now": 1796000040,
+  "feature": "perm9",
+  "steps": [
+    {
+      "append_file": "step1.jsonl",
+      "now": 1796000060,
+      "expect": {
+        "rooms": {
+          "3": {
+            "status": "running"
+          }
+        },
+        "attention": []
+      }
+    },
+    {
+      "append_file": "step2.jsonl",
+      "now": 1796000080,
+      "expect": {
+        "lead_state": "waiting_perm",
+        "attention": [
+          "permission"
+        ]
+      }
+    }
+  ]
+}

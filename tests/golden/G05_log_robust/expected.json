@@ -1,0 +1,19 @@
+{
+  "events_total": 4,
+  "bad_lines": 1,
+  "room_keys": [
+    "1"
+  ],
+  "rooms": {
+    "1": {
+      "status": "done",
+      "runs": [
+        {
+          "round": 1,
+          "status": "done",
+          "duration_s": 50
+        }
+      ]
+    }
+  }
+}

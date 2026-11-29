@@ -1,0 +1,86 @@
+{
+  "selected_feature": "demo",
+  "events_total": 61,
+  "bad_lines": 0,
+  "rooms": {
+    "1": {
+      "status": "done",
+      "runs": [
+        {
+          "round": 1,
+          "status": "done",
+          "duration_s": 100,
+          "desc": "Bước 1: demo"
+        }
+      ]
+    },
+    "2": {
+      "status": "done"
+    },
+    "3": {
+      "status": "done",
+      "runs": [
+        {
+          "round": 1,
+          "status": "done",
+          "duration_s": 400
+        },
+        {
+          "round": 2,
+          "status": "done",
+          "duration_s": 200
+        }
+      ]
+    },
+    "4": {
+      "status": "done"
+    },
+    "5": {
+      "status": "done",
+      "runs": [
+        {
+          "round": 1,
+          "status": "done",
+          "duration_s": 100
+        },
+        {
+          "round": 2,
+          "status": "done",
+          "duration_s": 50
+        }
+      ]
+    },
+    "6": {
+      "status": "done"
+    },
+    "7": {
+      "status": "done"
+    },
+    "8": {
+      "status": "done"
+    }
+  },
+  "room_keys": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+  ],
+  "verdicts": {
+    "5": "PASS"
+  },
+  "gates": [
+    "done",
+    "done",
+    "done"
+  ],
+  "active_gate": null,
+  "folder_at": "lead",
+  "warnings": [],
+  "lead_state": "waiting_pm",
+  "attention": []
+}
