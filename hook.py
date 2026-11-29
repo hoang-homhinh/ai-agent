@@ -18,7 +18,7 @@ KEEP = ("hook_event_name", "session_id", "cwd", "agent_id", "agent_type",
         "message", "notification_type")
 CUT = {"prompt": 600, "message": 600, "last_assistant_message": 4000}  # CR-05: còn lại cắt 300
 INPUT_KEEP = ("subagent_type", "description", "file_path", "command", "pattern",
-              "path", "url", "skill", "run_in_background", "prompt")
+              "path", "url", "skill", "run_in_background", "prompt", "to")
 
 
 def cut(v, n=300):

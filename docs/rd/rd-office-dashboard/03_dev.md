@@ -84,3 +84,54 @@ Kiểm AC đo được bằng máy (không phải toàn bộ AC; AC giao diện 
 - File ngoài repo: `~/.claude/skills/rd-office/SKILL.md`.
 - `GET /api/state` trả đủ khối `board`, `team`, `chat.messages` (có `role`), `attention`, `warnings` như mục 7.1/7.5; phần B đọc theo `selected.mode`.
 - Chạy 1 lệnh: `python server.py` (mặc định cổng 4777); khi chưa có `web/dist` thì `/` trả hướng dẫn build, API vẫn chạy.
+
+---
+
+# PHẦN B: giao diện 3D (T-10, T-11, T-12, T-18, T-19, hoàn thiện T-15)
+Ngày: 2026-11-29. Không commit.
+
+## B1. Task
+| Task | Trạng thái | Ghi chú |
+|---|---|---|
+| T-10 khung `web/` | xong | Chép cấu hình Vite/TS/lockfile từ `mock3d/`, `npm ci`, không Google Fonts, `index.html` tiêu đề "Phòng R&D". `src/api/{types,poll}.ts`: poll 2 s (tab ẩn 10 s, lỗi 5 s), POST inbox, PUT team, GET doc |
+| T-11 cảnh | xong | `scene/*` chép từ `mock3d/src` (spec 9.0). `data/rdWorld.ts` (RdWorld.apply(state) + tick đi 2.2 m/s), `rd/RdLayer.tsx` (thật, đọc `board`), `anim/director.ts` + `anim/route.ts`, `rd/team.ts` |
+| T-12 lớp HTML | xong | `ui/Header.tsx` (header, 6 thẻ số liệu, dải/biểu ngữ chốt, lọc feature mặc định "Tất cả"), `ui/PersonCard.tsx` (2 tab Trạng thái/Chat, Làm lại/Dừng, ✎ đổi tên), `ui/Panels.tsx` (nhật ký, panel phải), `ui/ChatThread.tsx` (chat Claude và chat theo người, 3 trạng thái, "Xem thêm"), `ui/Timeline.tsx` (8 làn, nhãn 12 px), `ui/GateModal.tsx` (nhiều chốt, viewer, xác nhận lần 2, khóa khi pending), `ui/NewRequest.tsx`, `ui/markdown.ts`; tiêu đề tab "(!)" và favicon chấm đỏ trong `App.tsx` |
+| T-18 | xong | `npm run build` -> `web/dist` (index.html + 1 JS 1.4 MB + 1 CSS + favicon), COMMIT theo đồng ý của PM. Build lại 2 lần cho đúng cùng hash (AC-28). Server phục vụ dist; không có Node vẫn chạy |
+| T-19 | xong | `?mock=overview|walk|gate|perm`, `&theme=night`, `&view=chat|team|meeting`, `&tab=log|chat`, `&sel=<vai>`; `web/scripts/shoot.mjs` (ảnh + fps + chặn request ngoài) |
+| T-15 | xong | file này |
+
+Backend làm thêm theo yêu cầu Team Lead: **sửa điểm 5 (lượt 0 giây)**. `hook.py` giữ thêm `tool_input.to` (INPUT_KEEP). `state.py`: lượt không có SubagentStart (Stop hoặc hoạt động của agent_id đã từng xong) lấy `start` = ts của PreToolUse `SendMessage` main gần nhất có `to` = agent_id đó, sau lượt trước; không có `to` thì giữ luật cũ. Thêm 2 test `ResumeStartTest` (có `to` -> `[50, 60]`; không có -> `[50, 0]`). Golden G01..G10 vẫn xanh. Lưu ý: log cũ không có `to` nên các lượt 0 giây cũ vẫn còn; sự kiện mới sẽ đúng.
+
+## B2. Kết quả test và kiểm tra (thật)
+- `python -m unittest discover -s tests`: **Ran 48 tests OK** (46 cũ + 2 mới), golden G01..G10 PASS.
+- `cd web && npx vitest run`: **2 file, 12 test pass** (`anim.test.ts`: director 6 ca theo bảng 9.4 + route 2 ca trên mọi cặp chỗ, không xuyên bàn Claude; `markdown.test.ts`: `<script>` thành chữ, bảng/list/code, ảnh chỉ `diagrams/*.png`, link không có href).
+- `npm run build`: sạch lỗi TS (`tsc -b` + vite).
+- AC-06 (web/src + index.html): không có URL ngoài, không `fonts.googleapis`; shoot.mjs ghi nhận 0 request tới host ngoài khi tải trang. AC-08 web/src: 0 kết quả. AC-25: 0 ký tự CJK trong `web/src`, `web/index.html`, `server.py`; `document.body.innerText` ở `?mock=overview|walk|perm` và dữ liệu thật: 0 ký tự CJK. Riêng `?mock=gate` có chữ Nhật vì **khung duyệt hiển thị nguyên văn `02_spec.md` thật** (tài liệu có nhắc "済"); đó là nội dung tài liệu, không phải chữ của giao diện. AC-22(c): không có xưng hô giới tính (grep chỉ khớp thẻ HTML `<em>`).
+- Tương tác (playwright, chạy trên server thật): Duyệt cần 2 lần bấm (ô xác nhận hiện), khi chốt không còn thì lỗi server hiện ngay dưới ô nhập; "Gửi góp ý" rỗng bị chặn; "Yêu cầu mới" chặn tiêu đề/mô tả rỗng và tên feature sai mẫu; "Làm lại" thiếu lý do bị chặn; tiêu đề tab "(!) Phòng R&D" khi có chốt (AC-19); `prefers-reduced-motion`: `window.__rd.anim.active === 0` sau 2,6 s, trong khi bình thường là 3 (AC-27).
+- Dữ liệu thật: `python server.py --no-open --port 4799`, tải `/` từ `web/dist`, cảnh hiển thị đúng bàn Dev đang chạy (Minh), XONG ở bàn đã xong, chip chờ duyệt ở phòng PM, nhật ký/dòng thời gian/token thật. Đã tắt server (không còn process).
+
+## B3. fps (Chrome GPU thật, ANGLE D3D11, 1600x1000, `scripts/shoot.mjs`)
+| Cảnh | fps | draw call |
+|---|---|---|
+| Toàn cảnh/Tòa nhà ngày (mock) | 44 | 592 |
+| Tòa nhà dữ liệu thật | 52 | 582 |
+| Đêm (mock) | 44 | 605 |
+| Phòng PM + khung duyệt | 49-51 | 317 |
+| Phòng chung | 55-60 | 372-390 |
+| Camera bay liên tục qua 5 khu | 36 | 382 |
+Đạt ngưỡng CR-14 (>= 35; camera bay >= 30; draw call <= 700).
+
+## B4. Ảnh chụp (đã tự xem)
+`docs/rd/rd-office-dashboard/shots/`: `real_overview.png` (dữ liệu thật), `real_team.png`, `mock_overview.png` (ngày), `mock_night.png` (đêm), `mock_walk.png` (người đang đi cầm hồ sơ), `mock_gate.png` (khung duyệt + viewer), `mock_perm_team.png` (chờ cấp quyền, góc gần), `mock_chat.png` (chat theo người), `mock_log.png`.
+
+## B5. Hai lỗi Team Lead nêu, đã sửa trong bản thật
+- (a) Chồng nhãn: ở góc xa chỉ còn ô số trên bàn (+ FAIL) và dấu XONG; chip tên/bong bóng tool chỉ hiện ở góc gần (Phòng chung, Phòng PM) và tên đầy đủ chỉ khi rê chuột/chọn; biển "Chờ cấp quyền" dời sang cạnh bàn.
+- (b) Panel phải cuộn được (`.pc { overflow-y: auto }`), thẻ người dài không bị cắt dòng cuối.
+
+## B6. Điểm lệch spec / quyết định trong phần B
+1. `route()` không có sẵn trong `mock3d/src` như spec nói; viết mới ở `anim/route.ts` (đồ thị làn trên mặt bằng team-office thật: làn sau z=0.55, làn giữa z=5.8, hành lang x=0.6/17.2/19.75, vòng qua bàn Claude, cửa phòng PM, khu thư giãn), có test không xuyên bàn. Mặt bằng 9.2 trong spec (bàn z=2.0, x 2.4..) là của bản 2 khu cũ; theo 9.0 (ưu tiên) dùng chỗ ngồi của `mock3d` (`RD_SEATS`).
+2. Hoạt ảnh: finisher (vai xong) cầm hồ sơ rời bàn mình tới `desk-N`/`pm`/`lead` rồi về chỗ rảnh; Claude mang hồ sơ từ `lead` tới bàn vai mới chạy rồi về ghế. Hồ sơ đang bị cầm không vẽ ở chỗ tĩnh. Mỗi vai có 1 chỗ rảnh cố định (sofa, ghế lười, bóng bàn). Poll chậm/tab ẩn: nhân vật đi tiếp tới đích tính lại từ state mới nhất; `prefers-reduced-motion` hoặc lần poll đầu: đặt thẳng vào chỗ.
+3. Bầu trời theo giờ thật; nút giao diện sáng/tối ép ngày/đêm, "theo hệ thống" dùng giờ thật.
+4. "Chat với Claude" (tab) và chat theo người đều dùng cùng luồng inbox; tab người gửi `role` dạng chuỗi `rd-N-…` (quyết định của Team Lead).
+5. Chưa làm (ngoài phạm vi ghi trong spec là tùy chọn): `--replay-speed`, vitest cho từng component UI (chỉ có test director/route/markdown), test tự động ảnh chụp.
+6. `web/dist` chứa 1 JS 1.4 MB (Vite cảnh báo chunk > 500 kB; chấp nhận theo spec mục 14: không tách chunk để dist ổn định).

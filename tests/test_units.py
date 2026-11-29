@@ -202,3 +202,39 @@ class TokensTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ResumeStartTest(unittest.TestCase):
+    """Stop không có Start mới: start = ts của SendMessage gần nhất gửi tới agent đó (nếu có `to`)."""
+
+    def build(self, with_to):
+        from rdoffice.state import EventStore
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "docs", "rd", "f"))
+        with open(os.path.join(d, "docs", "rd", "f", "STATUS.md"), "w", encoding="utf-8") as f:
+            f.write("- Branch: b\n- Bước hiện tại: 1\n- Bước tiếp theo: x\n\n| Bước | Vai | Trạng thái | Ngày | Ghi chú |\n"
+                    "|---|---|---|---|---|\n| 1 | BA | ⏳ | | |\n")
+        T = 1796000000
+        sm = {"tool_input": {"to": "a1"} if with_to else {}}
+        evs = [
+            {"ts": T, "hook_event_name": "SubagentStart", "session_id": "s", "agent_id": "a1", "agent_type": "rd-1-brse-ba"},
+            {"ts": T + 5, "hook_event_name": "PreToolUse", "session_id": "s", "agent_id": "a1", "agent_type": "rd-1-brse-ba",
+             "tool_name": "Read", "tool_use_id": "r", "tool_input": {"file_path": os.path.join(d, "docs", "rd", "f", "STATUS.md")}},
+            {"ts": T + 50, "hook_event_name": "SubagentStop", "session_id": "s", "agent_id": "a1", "agent_type": "rd-1-brse-ba"},
+            dict({"ts": T + 300, "hook_event_name": "PreToolUse", "session_id": "s", "tool_name": "SendMessage",
+                  "tool_use_id": "sm"}, **sm),
+            {"ts": T + 360, "hook_event_name": "SubagentStop", "session_id": "s", "agent_id": "a1", "agent_type": "rd-1-brse-ba"},
+        ]
+        with open(os.path.join(d, "events.jsonl"), "w", encoding="utf-8") as f:
+            for e in evs:
+                f.write(json.dumps(e) + "\n")
+        st = EventStore(os.path.join(d, "events.jsonl"), roots=[d], transcript_roots=[d], team_loader=lambda: ({}, []))
+        st.refresh(force=True)
+        runs = st.build_state("f", None, T + 400)["rooms"][0]["runs"]
+        return [round(r["duration_s"]) for r in runs]
+
+    def test_with_to(self):
+        self.assertEqual(self.build(True), [50, 60])
+
+    def test_without_to_keeps_old_rule(self):
+        self.assertEqual(self.build(False), [50, 0])

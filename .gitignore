@@ -7,3 +7,6 @@ inbox.jsonl
 .inbox_cursor.json.tmp
 team.json
 team.json.tmp
+web/node_modules/
+web/.vite/
+web/*.tsbuildinfo

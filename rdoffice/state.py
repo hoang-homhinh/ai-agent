@@ -205,6 +205,14 @@ def _analyze(store, known, conflicts):
     mains = {}         # sid -> main state
     log = []
     main_evs = []
+    sends = {}         # agent_id -> [ts] của SendMessage (phiên chính) gửi tới agent đó
+
+    def infer_start(a, t):
+        """Lượt nối tiếp không có SubagentStart: start = SendMessage gần nhất gửi tới agent sau lượt trước."""
+        prev = runs_by_agent.get(a)
+        lo = prev[-1]["end"] if prev and prev[-1]["end"] is not None else -1
+        c = [x for x in sends.get(a, ()) if lo < x <= t]
+        return max(c) if c else t
 
     def sess(sid, e):
         s = sessions.get(sid)
@@ -241,6 +249,9 @@ def _analyze(store, known, conflicts):
             S["m_f"].append(f)
             S["features"].add(f)
 
+        if not aid and name == "PreToolUse" and tool == "SendMessage" and isinstance(ti.get("to"), str):
+            sends.setdefault(ti["to"], []).append(ts)
+
         # ---- khởi chạy từ phiên chính
         if not aid and name in ("PreToolUse", "PostToolUse") and tool == "Agent":
             tu = e.get("tool_use_id")
@@ -276,7 +287,7 @@ def _analyze(store, known, conflicts):
             elif name == "SubagentStop":
                 if run is None:
                     lst = runs_by_agent.setdefault(aid, [])
-                    run = _new_run(aid, atype, role, sid, len(lst) + 1, ts, True)
+                    run = _new_run(aid, atype, role, sid, len(lst) + 1, infer_start(aid, ts), True)
                     lst.append(run)
                     runs.append(run)
                 else:
@@ -297,7 +308,7 @@ def _analyze(store, known, conflicts):
                             and ts - prev[-1]["end"] <= LATE_POST_SEC):
                         continue
                     lst = runs_by_agent.setdefault(aid, [])
-                    run = _new_run(aid, atype, role, sid, len(lst) + 1, ts, True)
+                    run = _new_run(aid, atype, role, sid, len(lst) + 1, infer_start(aid, ts), True)
                     lst.append(run)
                     runs.append(run)
                     open_run[aid] = run
