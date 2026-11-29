@@ -14,7 +14,7 @@
 
 ## Đã có sẵn (đã test, không cần làm lại)
 - Hook Claude Code đã cấu hình trong `~/.claude/settings.json` (async, không làm chậm phiên) gọi `hook.py`,
-  ghi mỗi sự kiện thành 1 dòng JSON vào `~/.claude/rd-office/events.jsonl`.
+  ghi mỗi sự kiện thành 1 dòng JSON vào `D:Vinhi-agent/events.jsonl`.
 - Sự kiện ghi: SubagentStart, SubagentStop, PreToolUse, PostToolUse (mọi tool), Stop, UserPromptSubmit.
 - Trường dữ liệu đã kiểm chứng (ví dụ thật):
   - `{"hook_event_name":"SubagentStart","agent_id":"a4d6…","agent_type":"rd-8-devops","ts":…,"session_id":…,"cwd":…}`
