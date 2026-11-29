@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>RD Office – mock</title>
+<style>
+:root{
+  --paper:#F4F1EA; --room:#FBFAF6; --corridor:#ECE7DC; --line:#8C877C; --wall:#3A3833;
+  --ink:#2B2A28; --ink-soft:#6B675F; --grid:rgba(43,42,40,.05);
+  --lamp:#F2B84B; --lamp-room:#FFF3D6; --lamp-glow:rgba(246,199,107,.55);
+  --shu:#C8352B; --kraft:#C9A66B; --kraft-edge:#9C7B45;
+  --panel:#FBFAF6; --chip:#ECE7DC;
+  --radius:6px;
+  --font-ui:"Segoe UI","Segoe UI Variable",system-ui,sans-serif;
+  --font-jp:"Yu Mincho","YuMincho","MS Mincho","Hiragino Mincho ProN","Yu Gothic","YuGothic","Meiryo","MS Gothic",serif;
+}
+[data-theme="night"]{
+  --paper:#12151B; --room:#1A1E26; --corridor:#161A21; --line:#4A5160; --wall:#9AA3B2;
+  --ink:#E6E2D8; --ink-soft:#9A968D; --grid:rgba(230,226,216,.04);
+  --lamp:#FFC45E; --lamp-room:#3A2F1A; --lamp-glow:rgba(255,196,94,.42); --shu:#E0483B;
+  --kraft:#A88850; --kraft-edge:#6E5630; --panel:#181C23; --chip:#232833;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:var(--font-ui);color:var(--ink);font-size:13px;
+  background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px;font-variant-numeric:tabular-nums}
+.jp{font-family:var(--font-jp)}
+/* header */
+header{height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:12px}
+.brand .jp{font-size:20px;font-weight:700;letter-spacing:.08em}
+.brand b{font-size:15px;font-weight:600;color:var(--ink-soft);letter-spacing:.04em}
+.sel{border:1px solid var(--line);border-radius:var(--radius);padding:5px 10px;background:var(--panel);display:flex;gap:6px;align-items:center}
+.sel small{color:var(--ink-soft)}
+.btn{border:1px solid var(--ink);border-radius:var(--radius);padding:6px 12px;background:transparent;color:var(--ink);font:inherit;font-weight:600}
+.btn.ghost{border-color:var(--line);font-weight:400}
+.btn.shu{background:var(--shu);border-color:var(--shu);color:#fff}
+.spacer{flex:1}
+.live{display:flex;align-items:center;gap:6px;color:var(--ink-soft)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ink);display:inline-block}
+/* strip */
+.strip{height:34px;display:flex;align-items:center;gap:18px;padding:0 20px;border-bottom:1px solid var(--line);font-size:13px}
+.strip .k{color:var(--ink-soft)}
+.strip.gatebar{background:var(--ink);color:var(--paper);font-weight:600}
+.strip.gatebar .k{color:var(--paper);opacity:.7;font-weight:400}
+.strip.gatebar .btn{border-color:var(--paper);color:var(--paper);padding:3px 10px}
+/* main */
+main{display:grid;grid-template-columns:1fr 500px;gap:12px;padding:12px 16px;height:calc(100% - 90px)}
+.left{display:flex;flex-direction:column;gap:10px;min-width:0}
+svg.plan{width:100%;height:auto;display:block}
+.timeline{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:8px 12px;flex:1;min-height:0}
+.timeline h3,.panel h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase}
+/* panel */
+.panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs span{padding:10px 18px;color:var(--ink-soft);font-weight:600}
+.tabs span.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.pbody{padding:14px 16px;overflow:hidden;flex:1;display:flex;flex-direction:column;gap:12px}
+.rhead{display:flex;align-items:center;gap:10px}
+.num{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700}
+.rhead .t{font-size:17px;font-weight:600}
+.rhead .jp{color:var(--ink-soft);font-size:13px}
+.av{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);display:inline-grid;place-items:center;font-weight:700;font-size:13px}
+.edit{color:var(--ink-soft);font-size:14px;margin-left:4px}
+.chip{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 9px;font-size:12px;color:var(--ink)}
+.chip.lamp{background:var(--lamp);color:#2B2A28;font-weight:600}
+.run{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+.run.cur{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp-glow)}
+.run .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.run dl{display:grid;grid-template-columns:104px 1fr;gap:4px 10px;margin:0}
+.run dt{color:var(--ink-soft)} .run dd{margin:0}
+.files{font-family:Consolas,monospace;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.recent{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.recent span{display:inline-block;width:70px;color:var(--ink-soft)}
+.gmark{font-size:11px;margin-right:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--ink-soft)}
+.link{text-decoration:underline;text-underline-offset:2px}
+/* chat */
+.watch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-soft);border-bottom:1px dashed var(--line);padding-bottom:10px}
+.watch i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.msgs{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:hidden;padding-right:2px}
+.bub{max-width:82%;padding:8px 12px;border-radius:10px;line-height:1.45}
+.bub.pm{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:2px}
+.bub.tl{align-self:flex-start;background:var(--chip);border-bottom-left-radius:2px}
+.bub .who{font-size:11px;opacity:.7;margin-bottom:2px}
+.st{align-self:flex-end;font-size:11.5px;color:var(--ink-soft);margin:-4px 6px 4px 0;padding:0 2px}
+.st b{color:var(--ink)}
+.more{white-space:nowrap;font-size:12px;text-decoration:underline}
+.composer{flex:none;border:1px solid var(--line);border-radius:var(--radius);padding:8px;display:flex;flex-direction:column;gap:8px}
+.composer .ta{min-height:54px;color:var(--ink-soft)}
+.composer .row{display:flex;justify-content:space-between;align-items:center}
+/* hide/show by view */
+.only-gate,.only-chat{display:none}
+.v-gate .only-gate{display:revert} .v-gate .only-main{display:none}
+.v-chat .only-chat{display:revert} .v-chat .only-room{display:none}
+.v-gate .pbody.only-gate{display:flex} .v-gate .tabs .only-chat{display:none}
+svg .only-gate{display:none} .v-gate svg .only-gate{display:inline} .v-gate svg .only-main{display:none}
+/* overlay */
+.overlay{position:fixed;inset:90px 0 0 0;background:rgba(20,18,15,.10);display:none}
+.v-gate .overlay{display:block}
+.modal{position:absolute;inset:222px 36px 16px 36px;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:1fr 400px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.doc{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.doc .tabs span{padding:10px 16px}
+.md{padding:14px 30px;overflow:hidden;line-height:1.55;font-size:14px}
+.md h1{font-size:22px;margin:0 0 4px} .md h2{font-size:17px;margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.md .meta{color:var(--ink-soft);font-size:12.5px}
+.md table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
+.md th,.md td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--chip)}
+.md code{font-family:Consolas,monospace;background:var(--chip);padding:0 4px;border-radius:3px;font-size:12.5px}
+.md ul{margin:4px 0;padding-left:20px}
+.side{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.side h2{margin:0;font-size:18px}
+.side .sum{background:var(--chip);border-radius:var(--radius);padding:10px 12px;line-height:1.5}
+.side textarea{width:100%;height:110px;border:1px solid var(--line);border-radius:var(--radius);background:var(--room);color:var(--ink);font:inherit;padding:8px;resize:none}
+.seal{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;padding:10px 0}
+.seal .jp{font-size:14px;font-weight:700;border:2px solid #fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;white-space:nowrap;letter-spacing:-.02em}
+.x{position:absolute;top:10px;right:14px;font-size:20px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="jp">研究開発室</span><b>RD Office</b></div>
+  <div class="sel"><small>Feature</small> <b>agent-l</b> ▾</div>
+  <div class="sel"><small>Phiên</small> Tất cả ▾</div>
+  <button class="btn">＋ Yêu cầu mới</button>
+  <div class="spacer"></div>
+  <button class="btn ghost" id="themeBtn">☾ Đêm</button>
+  <div class="live"><i></i> Cập nhật 22:14:05</div>
+</header>
+<div class="strip only-main"><span><span class="k">Bước hiện tại:</span> <b>3 – Dev (vòng 2)</b></span><span><span class="k">Tiếp theo:</span> 5 – Reviewer</span><span><span class="k">Branch:</span> feature/agent-l</span></div>
+<div class="strip gatebar only-gate"><span class="gmark">◆</span> Chờ PM duyệt thiết kế <span class="k">· agent-l · 02_spec.md</span> <button class="btn">Mở tài liệu</button></div>
+
+<main>
+<div class="left">
+<svg class="plan" viewBox="0 0 1200 800" id="plan" aria-label="Mặt bằng văn phòng">
+  <defs>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" style="stroke:var(--line)" stroke-width="1.2" opacity=".55"/>
+    </pattern>
+    <radialGradient id="glow"><stop offset="0" style="stop-color:var(--lamp)" stop-opacity=".75"/><stop offset=".55" style="stop-color:var(--lamp)" stop-opacity=".25"/><stop offset="1" style="stop-color:var(--lamp)" stop-opacity="0"/></radialGradient>
+    <linearGradient id="spillR" x1="0" x2="1"><stop offset="0" style="stop-color:var(--lamp)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--lamp)" stop-opacity="0"/></linearGradient>
+    <linearGradient id="spillD" y1="0" y2="1" x1="0" x2="0"><stop offset="0" style="stop-color:var(--lamp)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--lamp)" stop-opacity="0"/></linearGradient>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".25"/></filter>
+  </defs>
+  <g id="layer"></g>
+</svg>
+<div class="timeline">
+  <h3>Dòng thời gian · agent-l</h3>
+  <svg viewBox="0 0 1030 142" width="100%" id="tl"></svg>
+</div>
+</div>
+
+<aside class="panel">
+  <div class="tabs"><span class="only-room on">Phòng</span><span class="only-chat">Phòng</span><span>Nhật ký</span><span class="only-room">Chat</span><span class="only-chat on">Chat</span></div>
+
+  <div class="pbody only-gate">
+    <div class="rhead"><span class="t">PM · Phòng duyệt<span class="edit" title="Đổi tên">✎</span></span><span class="jp">承認室</span><span class="spacer"></span><span class="chip lamp">Chờ duyệt</span></div>
+  </div>
+  <div class="pbody only-room only-main">
+    <div class="rhead"><span class="num">3</span><span class="t">Minh · Dev<span class="edit" title="Đổi tên">✎</span></span><span class="jp">開発室 · Phát triển</span><span class="spacer"></span><span class="chip lamp">Đang làm · 04:12</span></div>
+    <div class="note">rd-3-dev (tên kỹ thuật) · 2 lượt · tổng 22 phút · token mới 149k · cache 430k</div>
+    <div class="run cur">
+      <div class="top"><b>Lượt 2 – vòng sửa lỗi</b><span class="chip">22:10:02 → đang chạy</span></div>
+      <dl>
+        <dt>Việc được giao</dt><dd>Sửa 3 lỗi theo review vòng 1 (05_review.md)</dd>
+        <dt>Tool đang chạy</dt><dd><b>Sửa reconcile.py</b> · 12 giây</dd>
+        <dt>Tool đã dùng</dt><dd>Read 6 · Edit 3 · Bash 2 · Grep 1</dd>
+        <dt>Token / model</dt><dd>mới 61k · cache 120k · sonnet</dd>
+        <dt>File đã đụng</dt><dd class="files">agent_l/reconcile.py<br>agent_l/normalize.py<br>tests/test_reconcile.py<br>docs/rd/agent-l/05_review.md</dd>
+      </dl>
+    </div>
+    <div class="run">
+      <div class="top"><b>Lượt 1</b><span class="chip">21:40 → 21:58 · 18 phút · xong</span></div>
+      <dl><dt>Việc được giao</dt><dd>Code theo 02_spec.md (T-01…T-07)</dd>
+      <dt>Token / model</dt><dd>mới 88k · cache 310k · sonnet</dd></dl>
+    </div>
+    <div><span class="note">File kết quả:</span> <span class="link">03_dev.md</span> · <span class="link">03_dev_r2.md</span></div>
+    <div class="actions"><button class="btn ghost">↻ Làm lại vai này…</button><button class="btn ghost">■ Dừng</button><button class="btn">Chat về phòng này</button></div>
+    <div class="note">Team Lead thực hiện; dashboard không tự chạy hay dừng agent.</div>
+    <div class="recent"><h3>Hoạt động gần đây · ③ Minh</h3>
+      <div><span>22:14:01</span>Minh đang sửa reconcile.py</div>
+      <div><span>22:13:40</span>Minh chạy test: pytest tests/test_reconcile.py</div>
+      <div><span>22:12:55</span>Minh đọc 05_review.md</div>
+      <div><span>22:10:02</span>Minh bắt đầu lượt 2 – nhận việc từ Claude</div>
+    </div>
+  </div>
+
+  <div class="pbody only-chat">
+    <div class="watch"><i></i> Team Lead (Claude) đang nghe hộp thư · tin được xử lý khi rảnh</div>
+    <div class="msgs">
+      <div class="bub pm"><div class="who">PM · 22:02</div>Review vòng 1 FAIL vì lỗi gì vậy?</div>
+      <div class="st">Đã trả lời</div>
+      <div class="bub tl"><div class="who">Claude · 22:03</div>Reviewer báo 3 lỗi: (1) reconcile() so khớp sai khi số tiền âm, (2) thiếu test cho 全角, (3) log không ghi lý do loại dòng. Mình đã giao Dev vòng 2 sửa cả 3, dự kiến 15 phút… <span class="more">xem thêm</span></div>
+      <div class="bub pm"><div class="who">PM · 22:13 · Về: ③ Minh · Dev</div>Nhớ giữ nguyên chữ ký hàm reconcile() nhé.</div>
+      <div class="st"><b>Claude đã nhận</b> · 22:13</div>
+      <div class="bub pm"><div class="who">PM · 22:14</div>Xong vòng 2 thì báo mình xem luôn.</div>
+      <div class="st">Đã gửi</div>
+    </div>
+    <div class="composer">
+      <div><span class="chip">Về: ③ Minh · Dev ✕</span></div>
+      <div class="ta">Nhắn cho Claude… (Enter gửi, Shift+Enter xuống dòng)</div>
+      <div class="row"><span class="note">Gắn feature: agent-l</span><button class="btn">Gửi</button></div>
+    </div>
+  </div>
+</aside>
+</main>
+
+<div class="overlay">
+  <div class="modal">
+    <div class="doc">
+      <div class="tabs"><span class="on">02_spec.md</span><span>diagrams/flow.png</span><span>01_requirement.md</span></div>
+      <div class="md">
+        <h1>SPEC – agent-l</h1>
+        <div class="meta">Phiên bản v1 · 2026-11-30 · Nguồn: 01_requirement.md (đã duyệt)</div>
+        <h2>1. Mục tiêu &amp; phạm vi</h2>
+        <p>Đối chiếu số dư tiền gửi giữa <code>trial_balance</code> và xác nhận ngân hàng; luật Python xác định, AI chỉ là tầng dự phòng cuối.</p>
+        <h2>5. Mapping Business Rule</h2>
+        <table>
+          <tr><th>BR</th><th>Mô tả</th><th>Xử lý ở</th><th>Loại</th></tr>
+          <tr><td>BR-01</td><td>Chuẩn hóa tên ngân hàng (全角/半角)</td><td><code>normalize.py</code></td><td>Luật</td></tr>
+          <tr><td>BR-02</td><td>So khớp số tiền, cho phép số âm</td><td><code>reconcile.py</code></td><td>Luật</td></tr>
+          <tr><td>BR-03</td><td>Tên chi nhánh không khớp</td><td><code>fuzzy.py</code> ngưỡng 0.92</td><td>Fuzzy</td></tr>
+        </table>
+        <h2>9. Danh sách task</h2>
+        <ul>
+          <li><b>T-01</b> Dev – <code>normalize.py</code>: bảng 全角 → 半角, test 20 case</li>
+          <li><b>T-02</b> Dev – <code>reconcile.py</code>: khóa nhóm, ghi lý do loại dòng</li>
+          <li><b>T-03</b> Dev – golden test 12 file mẫu</li>
+        </ul>
+      </div>
+    </div>
+    <div class="side">
+      <span class="x">✕</span>
+      <div class="note">Chốt 2 / 3 · agent-l</div>
+      <h2>Duyệt thiết kế</h2>
+      <div class="sum"><b>Tóm tắt của Team Lead</b><br>Architect xong 02_spec.md: 7 task cho Dev, bước 4 AI/OCR bỏ qua, 12 golden test. Cần bạn quyết: ngưỡng fuzzy 0.92 cho tên chi nhánh.</div>
+      <label class="note">Góp ý (bắt buộc khi "Gửi góp ý", tùy chọn khi duyệt)</label>
+      <textarea>Ngưỡng 0.92 ok. Thêm case chi nhánh có ký tự ヶ.</textarea>
+      <button class="btn shu seal"><span class="jp">承認</span> Duyệt</button>
+      <button class="btn ghost">Gửi góp ý (chưa duyệt)</button>
+      <div class="note">Bấm Duyệt sẽ hỏi xác nhận lần 2. Dashboard chỉ gửi tin vào hộp thư; STATUS do Team Lead cập nhật.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- dữ liệu giả + dựng SVG (mock tĩnh) ----
+const q = new URLSearchParams(location.search);
+if (q.get('theme') === 'night') document.documentElement.dataset.theme = 'night';
+const view = q.get('view') || 'main';
+document.body.classList.add('v-' + view);
+document.getElementById('themeBtn').textContent = q.get('theme') === 'night' ? '☀ Ngày' : '☾ Đêm';
+const gate = view === 'gate';
+
+const NAMES={1:'Linh',2:'Khánh',3:'Minh',4:'Hải',5:'Phương',6:'Thảo',7:'An',8:'Quân',lead:'Claude',pm:'PM'};
+const cut=(t,n=14)=>t.length>n?t.slice(0,n-1)+'…':t;
+const R = [ // n, x,y,w,h, door side, door center, vi, jp, role
+  [1,10,10,240,190,'R',105,'Phân tích yêu cầu','要件定義室','BrSE/BA'],
+  [2,10,200,240,190,'R',295,'Thiết kế','設計室','Architect'],
+  [3,10,390,240,190,'R',485,'Phát triển','開発室','Dev'],
+  [4,10,580,450,210,'T',355,'AI / OCR','AI・OCR研究室','AI/OCR'],
+  [5,740,580,450,210,'T',845,'Review code','審査室','Reviewer'],
+  [6,950,390,240,190,'L',485,'Kiểm thử QC','品質管理室','QC'],
+  [7,950,200,240,190,'L',295,'Tài liệu','文書室','Writer'],
+  [8,950,10,240,190,'L',105,'Triển khai','運用室','DevOps'],
+];
+const S = gate ? {
+  1:{st:'done',l1:'Xong · 8 phút · 21:08',l2:'mới 42k · cache 96k · sonnet',runs:1},
+  2:{st:'done',l1:'Xong · 17 phút · 21:32',l2:'mới 58k · cache 140k · opus',runs:1},
+} : {
+  1:{st:'done',l1:'Xong · 8 phút · 21:08',l2:'mới 42k · cache 96k · sonnet',runs:1},
+  2:{st:'done',l1:'Xong · 17 phút · 21:32',l2:'mới 58k · cache 140k · opus',runs:1},
+  3:{st:'running',l1:'Đang làm · Sửa reconcile.py',l2:'04:12 · mới 61k · cache 120k · sonnet',runs:2},
+  4:{st:'skipped',l1:'Bỏ qua',l2:'Không có task AI/OCR'},
+  5:{st:'done',l1:'Xong · 6 phút · 22:06',l2:'mới 37k · cache 88k · opus',runs:1,verdict:'FAIL'},
+};
+const NS = 'http://www.w3.org/2000/svg';
+let out = '';
+const T = (x,y,s,cls,txt,extra='') => `<text x="${x}" y="${y}" font-size="${s}" class="${cls}" ${extra}>${txt}</text>`;
+
+// nền hành lang + đường đi hồ sơ
+out += `<rect x="10" y="10" width="1180" height="780" style="fill:var(--corridor)"/>`;
+out += `<polyline points="290,105 290,540 910,540 910,105" fill="none" style="stroke:var(--line)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+out += `<line x1="600" y1="185" x2="600" y2="325" style="stroke:var(--line)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+out += T(420,262,13,'soft','hành lang · 廊下','text-anchor="middle" letter-spacing="2"');
+
+function door(side,c){
+  // trả về: đoạn che tường + cánh + cung
+  if (side==='R'){const a=c-20,b=c+20;return `<line x1="250" y1="${a}" x2="250" y2="${b}" class="gap"/><line x1="250" y1="${a}" x2="290" y2="${a}" class="leaf"/><path d="M290,${a} A40,40 0 0,1 250,${b}" class="arc"/>`;}
+  if (side==='L'){const a=c-20,b=c+20;return `<line x1="950" y1="${a}" x2="950" y2="${b}" class="gap"/><line x1="950" y1="${a}" x2="910" y2="${a}" class="leaf"/><path d="M910,${a} A40,40 0 0,0 950,${b}" class="arc"/>`;}
+  if (side==='T'){const a=c-20,b=c+20;return `<line x1="${a}" y1="580" x2="${b}" y2="580" class="gap"/><line x1="${a}" y1="580" x2="${a}" y2="540" class="leaf"/><path d="M${a},540 A40,40 0 0,1 ${b},580" class="arc"/>`;}
+  if (side==='B'){const a=c-20,b=c+20;return `<line x1="${a}" y1="160" x2="${b}" y2="160" class="gap"/><line x1="${a}" y1="160" x2="${a}" y2="200" class="leaf"/><path d="M${a},200 A40,40 0 0,0 ${b},160" class="arc"/>`;}
+}
+function hanko(cx,cy){
+  return `<g transform="translate(${cx},${cy}) rotate(-8)" filter="url(#ink)" opacity=".93">
+    <circle r="31" fill="none" style="stroke:var(--shu)" stroke-width="3.2"/>
+    <circle r="25.5" fill="none" style="stroke:var(--shu)" stroke-width="1.2"/>
+    <text y="11" font-size="31" text-anchor="middle" font-weight="700" class="jp" style="fill:var(--shu)">済</text></g>`;
+}
+function person(x,y,on,name){
+  const c=y+12, ch=[...name][0].toUpperCase();
+  return on ? `<circle cx="${x}" cy="${c}" r="15" style="fill:var(--ink)"/>`+T(x,c+5.5,15,'pap b',ch,'text-anchor="middle"')
+            : `<circle cx="${x}" cy="${c}" r="15" fill="none" style="stroke:var(--line)" stroke-dasharray="3 3"/>`+T(x,c+5.5,15,'soft b',ch,'text-anchor="middle"');
+}
+for (const [n,x,y,w,h,side,dc,vi,jp,role] of R){
+  const s = S[n] || {st:'idle',l1:'Chưa tới lượt',l2:''};
+  let g = `<g class="room ${s.st}">`;
+  g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${s.st==='running'?'var(--lamp-room)':'var(--room)'}"/>`;
+  if (s.st==='skipped') g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#hatch)"/>`;
+  const dx = x+28, dy = y+(h-190)/2+96;
+  if (s.st==='running') g += `<ellipse cx="${dx+50}" cy="${dy+8}" rx="${w*0.55}" ry="${h*0.48}" fill="url(#glow)"/>`;
+  g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" style="stroke:var(--wall)" stroke-width="3"/>`;
+  g += door(side,dc);
+  // tiêu đề
+  g += `<circle cx="${x+25}" cy="${y+27}" r="12" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/>` + T(x+25,y+32,13,'ink b','' + n,'text-anchor="middle"');
+  g += T(x+46,y+33,16,'ink b',cut(NAMES[n])+' · '+role);
+  g += `<text x="${x+46}" y="${y+54}" class="soft"><tspan class="jp" font-size="13">${jp}</tspan><tspan font-size="12"> · ${vi}</tspan></text>`;
+  // lượt
+  if (s.runs){ for(let i=0;i<s.runs;i++){ const bx=x+w-24-(s.runs-1-i)*32; const cur = s.st==='running'&&i===s.runs-1;
+    g += `<rect x="${bx-14}" y="${y+16}" width="28" height="18" rx="9" style="fill:${cur?'var(--lamp)':'var(--corridor)'};stroke:var(--line)" stroke-width=".8"/>` + T(bx,y+29,11,cur?'dark b':'ink','L'+(i+1),'text-anchor="middle"'); } }
+  // bàn + người
+  if (s.st!=='skipped'){
+    g += `<rect x="${dx}" y="${dy+14}" width="100" height="30" rx="3" style="fill:var(--room);stroke:var(--line)" stroke-width="1.2"/>`;
+    g += `<rect x="${dx+36}" y="${dy+19}" width="28" height="14" rx="1.5" style="fill:${s.st==='running'?'var(--lamp)':'var(--corridor)'};stroke:var(--line)" stroke-width=".8"/>`;
+    g += person(dx+50, dy-14, s.st==='running', NAMES[n]);
+  }
+  if (s.st==='done') g += hanko(x+w-48, y+(h/2)+6);
+  if (s.verdict) g += `<g transform="translate(${x+w-130},${y+h/2-14}) rotate(-6)"><rect x="-26" y="-13" width="52" height="24" rx="2" fill="none" style="stroke:var(--ink)" stroke-width="1.6"/>${T(0,5,13,'ink b',s.verdict,'text-anchor="middle" letter-spacing="1.5"')}</g>`;
+  // dòng trạng thái
+  g += T(x+16,y+h-34,13,s.st==='running'?'ink b':'ink',s.l1);
+  g += T(x+16,y+h-15,12,'soft',s.l2);
+  g += `</g>`;
+  out += g;
+}
+// ánh sáng hắt ra cửa phòng 3
+if (!gate) out += `<polygon points="250,465 250,505 330,535 330,435" fill="url(#spillR)"/>`;
+
+// phòng PM
+out += `<g><rect x="290" y="10" width="620" height="150" style="fill:${gate?'var(--lamp-room)':'var(--room)'}"/>`;
+if (gate) out += `<ellipse cx="600" cy="95" rx="330" ry="90" fill="url(#glow)"/>`;
+out += `<rect x="290" y="10" width="620" height="150" fill="none" style="stroke:var(--wall)" stroke-width="3"/>${door('B',600)}`;
+out += T(310,40,17,'ink b','PM · Phòng duyệt ✎') + T(496,40,13,'soft jp','承認室') + T(890,40,12,'soft','3 chốt duyệt · theo STATUS.md','text-anchor="end"');
+const G = [['Duyệt requirement','✓ Đã duyệt · 29/11','done'],['Duyệt thiết kế', gate?'● Đang chờ bạn duyệt':'✓ Đã duyệt · 30/11', gate?'wait':'done'],['Tự deploy','Chưa tới','todo']];
+G.forEach(([lb,st,k],i)=>{const gx=310+i*198, gy=56;
+  out += `<g opacity="${k==='todo'?.45:1}"><rect x="${gx}" y="${gy}" width="184" height="84" rx="5" style="fill:${k==='wait'?'var(--lamp)':'var(--paper)'};stroke:${k==='wait'?'var(--lamp)':'var(--line)'}" stroke-width="${k==='wait'?2:1}"/>`
+       + T(gx+12,gy+22,11.5,k==='wait'?'dark':'soft',`CHỐT ${i+1}`,'letter-spacing="1.2"') + T(gx+12,gy+46,15,k==='wait'?'dark b':'ink b',lb) + T(gx+12,gy+70,12.5,k==='wait'?'dark b':'ink',st) + `</g>`;});
+out += `</g>`;
+
+// bàn Team Lead
+out += `<g filter="url(#soft)"><rect x="480" y="325" width="240" height="120" rx="8" style="fill:var(--room);stroke:var(--wall)" stroke-width="2"/></g>`;
+out += person(520,345,true,NAMES.lead);
+out += T(548,360,15,'ink b','Claude · Team Lead ✎') + T(548,379,12.5,'soft jp','統括デスク');
+out += T(498,411,12.5,'soft', gate ? 'Chờ PM duyệt thiết kế' : 'Đang điều phối:');
+out += T(498,430,13,'ink b', gate ? 'đã gửi tóm tắt 02_spec.md' : 'chờ Dev vòng 2');
+
+// sảnh + chú giải
+out += `<rect x="460" y="580" width="280" height="210" style="fill:var(--room)"/><rect x="460" y="580" width="280" height="210" fill="none" style="stroke:var(--wall)" stroke-width="3"/><line x1="560" y1="580" x2="640" y2="580" class="gap"/>`;
+out += T(478,612,15,'ink b','Sảnh') + T(518,612,13,'soft jp','受付') + T(722,612,15,'ink b','22:14','text-anchor="end"');
+const L = [['lamp','Đang làm (sáng đèn)'],['han','Xong – đóng dấu 済'],['hatch','Bỏ qua'],['dash','Có thể đã dừng (>30 phút)']];
+L.forEach(([k,t],i)=>{const ly=640+i*34;
+  if(k==='lamp') out+=`<rect x="480" y="${ly-12}" width="26" height="18" rx="2" style="fill:var(--lamp-room);stroke:var(--lamp)" stroke-width="2"/>`;
+  if(k==='han') out+=`<g transform="translate(493,${ly-3}) rotate(-8)"><circle r="11" fill="none" style="stroke:var(--shu)" stroke-width="1.8"/><text y="5" font-size="13" text-anchor="middle" class="jp" font-weight="700" style="fill:var(--shu)">済</text></g>`;
+  if(k==='hatch') out+=`<rect x="480" y="${ly-12}" width="26" height="18" fill="url(#hatch)" style="stroke:var(--line)"/>`;
+  if(k==='dash') out+=`<rect x="480" y="${ly-12}" width="26" height="18" rx="2" fill="none" style="stroke:var(--ink-soft)" stroke-dasharray="3 2" stroke-width="1.5"/>`;
+  out+=T(518,ly+2,13,'ink',t);});
+
+// tường ngoài
+out += `<rect x="10" y="10" width="1180" height="780" fill="none" style="stroke:var(--wall)" stroke-width="5"/>`;
+
+// hồ sơ kraft
+function folder(x,y){
+  return `<g transform="translate(${x},${y})" filter="url(#soft)">
+    <path d="M0,6 h16 l5,-6 h17 v6 h10 v34 h-48 z" style="fill:var(--kraft);stroke:var(--kraft-edge)" stroke-width="1.2"/>
+    <rect x="0" y="10" width="48" height="30" rx="1" style="fill:var(--kraft);stroke:var(--kraft-edge)" stroke-width="1.2"/>
+    <line x1="8" y1="21" x2="40" y2="21" style="stroke:var(--kraft-edge)" stroke-width="1"/>
+    <rect x="-8" y="44" width="64" height="18" rx="9" style="fill:var(--ink)"/>
+    <text x="24" y="57" font-size="11.5" text-anchor="middle" font-weight="600" style="fill:var(--paper)">agent-l</text></g>`;
+}
+out += gate ? folder(626,166) : folder(300,452);
+
+out = `<style>
+ .ink{fill:var(--ink)} .soft{fill:var(--ink-soft)} .dark{fill:#2B2A28} .pap{fill:var(--paper)} .b{font-weight:600}
+ .gap{stroke:var(--corridor);stroke-width:5} .leaf{stroke:var(--wall);stroke-width:1.6} .arc{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+</style>` + out;
+document.getElementById('layer').innerHTML = out;
+
+// ---- dòng thời gian ----
+const t0 = 21*60, t1 = 22*60+20, X0 = 150, X1 = 1008, px = m => X0 + (m - t0) / (t1 - t0) * (X1 - X0);
+let tl = '';
+const RN=['BrSE/BA','Architect','Dev','AI/OCR','Reviewer','QC','Writer','DevOps'];
+const lanes = RN.map((r,i)=>'①②③④⑤⑥⑦⑧'[i]+' '+cut(NAMES[i+1],8)+' · '+r);
+lanes.forEach((l,i)=>{ const y = 2 + i*15.5; tl += `<text x="0" y="${y+10}" font-size="12" style="fill:var(--ink-soft)">${l}</text><line x1="${X0}" x2="${X1}" y1="${y+5}" y2="${y+5}" style="stroke:var(--line)" stroke-width=".4" stroke-dasharray="1 4"/>`; });
+for (let m = t0; m <= t1; m += 10){ tl += `<text x="${px(m)}" y="140" font-size="11" text-anchor="middle" style="fill:var(--ink-soft)">${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}</text>`; }
+const bar = (lane,a,b,k) => { const y = 2 + lane*15.5 + 1; const w = px(b)-px(a);
+  if (k==='run') return `<rect x="${px(a)}" y="${y}" width="${w}" height="10" rx="2" style="fill:var(--lamp)"/><rect x="${px(b)-3}" y="${y-2}" width="3" height="13" style="fill:var(--ink)"/>`;
+  return `<rect x="${px(a)}" y="${y}" width="${w}" height="10" rx="2" style="fill:var(--ink-soft)"/>`; };
+const runs = gate ? [[0,21*60,21*60+8],[1,21*60+15,21*60+32]] :
+  [[0,21*60,21*60+8],[1,21*60+15,21*60+32],[2,21*60+40,21*60+58],[4,22*60,22*60+6],[2,22*60+10,22*60+14,'run']];
+runs.forEach(r => tl += bar(...r));
+if (!gate){ tl += `<text x="${px(21*60+42)}" y="${2+2*15.5+9}" font-size="10" style="fill:var(--paper)">L1</text><text x="${px(22*60+10)+2}" y="${2+2*15.5+9}" font-size="10" style="fill:#2B2A28">L2</text>`;
+  tl += `<text x="${px(22*60+6)+6}" y="${2+4*15.5+9}" font-size="12" style="fill:var(--ink)" font-weight="600">FAIL</text>`;
+  tl += `<text x="${X0+4}" y="${2+3*15.5+9}" font-size="12" style="fill:var(--ink-soft)">bỏ qua</text>`; }
+tl += `<line x1="${px(22*60+14)}" x2="${px(22*60+14)}" y1="0" y2="126" style="stroke:var(--ink)" stroke-width="1" stroke-dasharray="2 2"/>`;
+document.getElementById('tl').innerHTML = tl;
+</script>
+</body>
+</html>

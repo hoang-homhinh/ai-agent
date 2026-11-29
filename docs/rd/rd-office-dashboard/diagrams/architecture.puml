@@ -1,0 +1,60 @@
+@startuml architecture
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BackgroundColor #FBFAF6
+  BorderColor #8C877C
+}
+title Phòng R&D – kiến trúc & luồng dữ liệu (chỉ đọc file, 0 token)
+
+actor "PM\n(trình duyệt)" as PM
+node "Claude Code (phiên chính = Team Lead)" as CC {
+  rectangle "8 subagent rd-1..rd-8" as SUB
+  rectangle "Monitor:\nwatch_inbox.py --stream" as MON
+  rectangle "Bash: watch_inbox.py --ack <id>" as ACK
+}
+rectangle "hook.py (async, exit 0)\n[CR-05: +Notification/PermissionRequest,\nlast_assistant_message 4000]" as HOOK
+database "events.jsonl (+ .old)\nxoay vòng 20MB" as EV
+database "transcript con\nsubagents/agent-<id>.jsonl" as TR
+database "docs/rd/<feature>/\nSTATUS.md, 01..08_*.md, diagrams/*.png" as DOCS
+database "inbox.jsonl\n(dashboard ghi; + team.json – CR-08)" as INBOX
+database ".inbox_cursor.json\n(watcher ghi: offset + heartbeat)" as CUR
+
+package "server.py  (Python stdlib, 127.0.0.1:4777)" as SRV {
+  rectangle "rdoffice/jsonl_reader.py\nIncrementalJsonlReader" as RD
+  rectangle "rdoffice/status_md.py\nparse_status()" as ST
+  rectangle "rdoffice/tokens.py\nTokenReader (cache mtime/offset)" as TK
+  rectangle "rdoffice/state.py\nbuild_state() + build_board():\nlượt, người, nhiều feature,\nhồ sơ, chốt, cảnh báo" as BS
+  rectangle "rdoffice/inbox.py\nappend_message(), message_status()" as IB
+  rectangle "HTTP: / + /assets (web/dist)\n/api/state /api/inbox /api/team\n/api/doc /doc/... /api/health" as HTTP
+}
+rectangle "web/dist (React + three.js, build sẵn, commit)\nvăn phòng 3D, hoạt ảnh = diff 2 lần poll\nThẻ người, chat, khung duyệt, viewer Markdown" as UI
+
+SUB --> HOOK : sự kiện
+CC --> HOOK : sự kiện phiên chính
+HOOK --> EV : append 1 dòng
+SUB --> TR : usage/model
+EV --> RD
+RD --> BS
+TK --> BS
+TR --> TK
+DOCS --> ST
+ST --> BS
+INBOX --> IB
+CUR --> IB : watcher còn sống?
+IB --> BS
+BS --> HTTP
+HTTP --> UI : JSON (poll 2s)
+PM --> UI : xem / bấm
+UI --> HTTP : POST /api/inbox
+HTTP --> INBOX : append (khóa)
+INBOX --> MON : dòng mới
+MON --> CUR
+MON --> CC : thông báo [RD-INBOX] id
+CC --> ACK : xử lý tin
+ACK ..> HOOK : PreToolUse Bash (chứa id)\n= "đã nhận"
+CC ..> HOOK : Stop.last_assistant_message\n= "đã trả lời"
+DOCS --> HTTP : chỉ đọc (viewer CR-02)
+@enduml

@@ -1,0 +1,34 @@
+@startuml states
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FBFAF6
+  BorderColor #8C877C
+}
+title Máy trạng thái: 1 lượt (run) của vai  &  trạng thái tin hộp thư
+
+state "Lượt chạy (run = agent_id#k)" as RUN {
+  [*] --> running : SubagentStart(agent_id, rd-N)\n(hoặc sự kiện đầu tiên có agent_id → start_inferred)
+  running --> running : Pre/PostToolUse cùng agent_id\n(cập nhật last_event_ts, tool, file)
+  running --> waiting_perm : PermissionRequest /\nNotification(permission_prompt)
+  waiting_perm --> running : sự kiện tiếp theo của cùng actor
+  running --> stale : now − last_event_ts > 30 phút\n(nhãn "có thể đã dừng")
+  waiting_perm --> stale : > 30 phút
+  stale --> running : có sự kiện mới
+  running --> done : SubagentStop(agent_id)\nhoặc UserPromptSubmit "<agent-message from=id> [Subagent hand-back]"
+  stale --> done : SubagentStop đến muộn
+  done --> [*]
+  note right of done
+    SubagentStart lần 2 cùng agent_id
+    (SendMessage tiếp tục) = lượt MỚI k+1,
+    không đè lượt cũ (BR-09)
+  end note
+}
+
+state "Tin inbox (BR-21)" as MSG {
+  [*] --> sent : POST /api/inbox → dòng inbox.jsonl
+  sent --> received : sự kiện phiên chính (không agent_id)\nPreToolUse.command hoặc UserPromptSubmit.prompt\nchứa id, ts ≥ ts tin − 1s
+  received --> replied : Stop đầu tiên của cùng session\nsau ts nhận → reply = last_assistant_message
+  replied --> [*]
+}
+@enduml
